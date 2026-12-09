@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Image Indexer — Query Console</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #0b1220;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --good: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand h1 { font-size: 18px; font-weight: 650; letter-spacing: -0.01em; }
+  .stats-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .pill {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    color: var(--text);
+  }
+  .pill a { color: var(--accent); text-decoration: none; font-weight: 500; }
+  .pill a:hover { text-decoration: underline; }
+
+  .container {
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 20px 24px 40px;
+    flex: 1;
+  }
+
+  .search-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  .search-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 240px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .btn {
+    background: #2563eb;
+    color: #fff;
+    border: 1px solid #3b82f6;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: #1d4ed8; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-secondary {
+    background: var(--panel-2);
+    border-color: var(--border);
+    color: var(--text);
+    font-weight: 500;
+  }
+  .btn-secondary:hover { border-color: var(--accent); background: #162033; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+  .controls-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  select, input[type="number"] {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  input[type="number"] { width: 72px; font-variant-numeric: tabular-nums; }
+  input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+  details.advanced-panel {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  details.advanced-panel summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text);
+    user-select: none;
+  }
+  .adv-grid {
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px 18px;
+  }
+  .adv-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .adv-item input[type="range"] { flex: 1; min-width: 80px; }
+  .adv-val { min-width: 34px; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .visual-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .dropzone {
+    flex: 1;
+    min-width: 260px;
+    border: 1.5px dashed var(--border);
+    border-radius: 8px;
+    background: var(--panel-2);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dropzone.dragover { border-color: var(--accent); background: rgba(56,189,248,0.08); }
+  .dropzone-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .query-thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    display: none;
+    background: #000;
+  }
+  .dropzone-text { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .status-line {
+    margin: 18px 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .error-banner {
+    background: rgba(248,113,113,0.12);
+    border: 1px solid rgba(248,113,113,0.45);
+    color: #fecaca;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-top: 14px;
+    display: none;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.12s, border-color 0.12s;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .thumb-wrap {
+    position: relative;
+    height: 190px;
+    background: var(--panel-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .thumb-wrap img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .rank-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    background: rgba(15,23,42,0.88);
+    border: 1px solid var(--border);
+    color: #f8fafc;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+  .score-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(37,99,235,0.92);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-body {
+    padding: 11px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    font-size: 12px;
+  }
+  .card-meta {
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-subscores {
+    font-size: 11px;
+    color: #a5b4fc;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-link {
+    color: var(--accent);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+  }
+  .card-link:hover { text-decoration: underline; }
+  .card-actions {
+    margin-top: auto;
+    padding-top: 6px;
+    display: flex;
+    gap: 6px;
+  }
+  .card-actions .btn { flex: 1; text-align: center; }
+
+  .empty-state {
+    text-align: center;
+    padding: 56px 20px;
+    color: var(--muted);
+    font-size: 14px;
+    grid-column: 1 / -1;
+    background: var(--panel);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+  }
+
+  /* Lightbox modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2,6,23,0.86);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 960px;
+    max-height: 92vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .modal-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .modal-img-wrap {
+    background: var(--panel-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    overflow: auto;
+    max-height: 64vh;
+  }
+  .modal-img-wrap img { max-width: 100%; max-height: 60vh; object-fit: contain; }
+  .modal-info {
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    word-break: break-all;
+  }
+  .modal-info a { color: var(--accent); text-decoration: none; }
+  .modal-info a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Web Image Indexer</h1>
+  </div>
+  <div class="stats-bar" id="statsBar">
+    <span class="pill">Loading index stats...</span>
+  </div>
+</header>
+
+<div class="container">
+  <form class="search-card" id="queryForm">
+    <div class="search-row">
+      <input type="text" class="search-input" id="textInput"
+             placeholder="Enter keywords (e.g. IBM, 8087 microcode, sunset) — or upload an example image below"
+             autocomplete="off" autofocus>
+      <button type="submit" class="btn" id="searchBtn">Search</button>
+    </div>
+
+    <div class="controls-row">
+      <div class="control-group">
+        <label for="methodSelect">Text model:</label>
+        <select id="methodSelect">
+          <option value="lsi">LSI (SDD/SVD)</option>
+          <option value="vsm">VSM (TF-IDF)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="fusionSelect">Fusion:</label>
+        <select id="fusionSelect">
+          <option value="additive">Additive (weighted sum)</option>
+          <option value="multiplicative">Multiplicative (Text × Visual)</option>
+          <option value="two-stage">Two-stage (Text filter → Visual)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="topKSelect">Results:</label>
+        <select id="topKSelect">
+          <option value="12">12</option>
+          <option value="20" selected>20</option>
+          <option value="40">40</option>
+          <option value="80">80</option>
+        </select>
+      </div>
+      <div class="control-group" id="weightGroup">
+        <label for="weightSlider">Text / Visual:</label>
+        <input type="range" id="weightSlider" min="0" max="100" value="50">
+        <span id="weightLabel">50% / 50%</span>
+      </div>
+      <div class="control-group">
+        <label style="cursor:pointer;display:flex;align-items:center;gap:5px;">
+          <input type="checkbox" id="filterIconsChk" checked> Filter icons &amp; banners
+        </label>
+      </div>
+    </div>
+
+    <details class="advanced-panel" id="advancedPanel">
+      <summary>Visual Descriptors (BTH · WAV · COR) &amp; Score Thresholds</summary>
+      <div class="adv-grid">
+        <div class="adv-item">
+          <label for="bthWeightSlider">BTH (color grid)</label>
+          <input type="range" id="bthWeightSlider" min="0" max="100" value="50">
+          <span class="adv-val" id="bthWeightVal">0.50</span>
+        </div>
+        <div class="adv-item">
+          <label for="wavWeightSlider">WAV (Haar wavelet)</label>
+          <input type="range" id="wavWeightSlider" min="0" max="100" value="30">
+          <span class="adv-val" id="wavWeightVal">0.30</span>
+        </div>
+        <div class="adv-item">
+          <label for="corWeightSlider">COR (correlogram)</label>
+          <input type="range" id="corWeightSlider" min="0" max="100" value="20">
+          <span class="adv-val" id="corWeightVal">0.20</span>
+        </div>
+        <div class="adv-item">
+          <label for="bthMetricSelect">BTH metric</label>
+          <select id="bthMetricSelect">
+            <option value="jaccard">Jaccard</option>
+            <option value="modified">Modified (bit-norm)</option>
+            <option value="standard">Standard 1/(1+d)</option>
+          </select>
+        </div>
+        <div class="adv-item">
+          <label for="textThrInput">Text threshold</label>
+          <input type="number" id="textThrInput" min="0" max="10" step="0.01" value="0">
+        </div>
+        <div class="adv-item">
+          <label for="bthThrInput">BTH threshold</label>
+          <input type="number" id="bthThrInput" min="0" max="1" step="0.01" value="0">
+        </div>
+        <div class="adv-item">
+          <label for="wavThrInput">WAV threshold</label>
+          <input type="number" id="wavThrInput" min="0" max="1" step="0.01" value="0">
+        </div>
+        <div class="adv-item">
+          <label for="corThrInput">COR threshold</label>
+          <input type="number" id="corThrInput" min="0" max="1" step="0.01" value="0">
+        </div>
+      </div>
+    </details>
+
+    <div class="visual-row">
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-left">
+          <img id="queryThumb" class="query-thumb" alt="Query preview">
+          <span class="dropzone-text" id="dropzoneText">
+            Drop an example image here or click to choose a file for visual matching (BTH · WAV · COR)
+          </span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="clearImgBtn" style="display:none;">Clear image</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" style="display:none;">
+    </div>
+  </form>
+
+  <div class="error-banner" id="errorBanner"></div>
+
+  <div class="status-line">
+    <span id="statusText">Ready. Enter keywords, upload an image, or combine both.</span>
+    <span id="timingText"></span>
+  </div>
+
+  <div class="gallery" id="gallery">
+    <div class="empty-state">No query executed yet.</div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span id="modalTitle">Image Details</span>
+      <button type="button" class="btn btn-secondary btn-sm" id="modalCloseBtn">Close</button>
+    </div>
+    <div class="modal-img-wrap">
+      <img id="modalImg" alt="Full preview">
+    </div>
+    <div class="modal-info" id="modalInfo"></div>
+  </div>
+</div>
+
+<script>
+const state = {
+  imageBase64: null,
+  imageFilename: '',
+  similarToImgId: null,
+  lastResults: []
+};
+
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function safeHref(url) {
+  const s = String(url ?? '');
+  return (s.startsWith('http://') || s.startsWith('https://')) ? escHtml(s) : '#';
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorBanner');
+  if (!msg) {
+    el.style.display = 'none';
+    el.textContent = '';
+  } else {
+    el.style.display = 'block';
+    el.textContent = msg;
+  }
+}
+
+function updateWeightLabel() {
+  const v = Number(document.getElementById('weightSlider').value);
+  document.getElementById('weightLabel').textContent = `${100 - v}% / ${v}%`;
+  document.getElementById('bthWeightVal').textContent = (Number(document.getElementById('bthWeightSlider').value) / 100).toFixed(2);
+  document.getElementById('wavWeightVal').textContent = (Number(document.getElementById('wavWeightSlider').value) / 100).toFixed(2);
+  document.getElementById('corWeightVal').textContent = (Number(document.getElementById('corWeightSlider').value) / 100).toFixed(2);
+  const fusion = document.getElementById('fusionSelect').value;
+  document.getElementById('weightGroup').style.opacity = (fusion === 'additive') ? '1' : '0.45';
+}
+
+function setQueryImagePreview(srcUrl, labelText) {
+  const thumb = document.getElementById('queryThumb');
+  const text = document.getElementById('dropzoneText');
+  const clearBtn = document.getElementById('clearImgBtn');
+  if (srcUrl) {
+    thumb.src = srcUrl;
+    thumb.style.display = 'block';
+    text.textContent = labelText;
+    clearBtn.style.display = 'inline-block';
+  } else {
+    thumb.removeAttribute('src');
+    thumb.style.display = 'none';
+    text.textContent = 'Drop an example image here or click to choose a file for visual matching (BTH · WAV · COR)';
+    clearBtn.style.display = 'none';
+  }
+}
+
+function clearVisualQuery() {
+  state.imageBase64 = null;
+  state.imageFilename = '';
+  state.similarToImgId = null;
+  document.getElementById('fileInput').value = '';
+  setQueryImagePreview(null, '');
+}
+
+function handleSelectedFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.imageBase64 = reader.result;
+    state.imageFilename = file.name || 'upload.img';
+    state.similarToImgId = null;
+    setQueryImagePreview(reader.result, `Visual query: ${state.imageFilename}`);
+  };
+  reader.readAsDataURL(file);
+}
+
+async function loadInfo() {
+  try {
+    const res = await fetch('/api/info');
+    if (!res.ok) throw new Error('Failed to load /api/info');
+    const info = await res.json();
+    const bar = document.getElementById('statsBar');
+    const visAvail = [];
+    if (info.has_bth_index) visAvail.push('BTH');
+    if (info.has_wav_index) visAvail.push('WAV');
+    if (info.has_cor_index) visAvail.push('COR');
+    let html = `
+      <span class="pill">Docs: <b>${Number(info.docs_count)}</b></span>
+      <span class="pill">Images: <b>${Number(info.images_count)}</b></span>
+      <span class="pill">Terms: <b>${Number(info.words_count)}</b></span>
+      <span class="pill">LSI: <b>${escHtml(String(info.lsi_format).toUpperCase())} (k=${Number(info.lsi_concepts)})</b></span>
+      <span class="pill">Visual: <b>${visAvail.length ? visAvail.join(' · ') : 'none'}</b></span>`;
+    if (info.has_inspect_html) {
+      html += `<span class="pill"><a href="/inspect/lsi_explorer.html" target="_blank" rel="noopener">Open LSI Explorer</a></span>`;
+    }
+    bar.innerHTML = html;
+
+    if (info.default_method) {
+      document.getElementById('methodSelect').value = info.default_method;
+    }
+    if (info.default_fusion_mode) {
+      document.getElementById('fusionSelect').value = info.default_fusion_mode;
+    }
+    if (info.default_bth_metric) {
+      document.getElementById('bthMetricSelect').value = info.default_bth_metric;
+    }
+    if (typeof info.filter_banners_and_icons === 'boolean') {
+      document.getElementById('filterIconsChk').checked = info.filter_banners_and_icons;
+    }
+    if (typeof info.default_text_weight === 'number' && typeof info.default_visual_weight === 'number') {
+      const sum = info.default_text_weight + info.default_visual_weight;
+      if (sum > 0) {
+        document.getElementById('weightSlider').value = Math.round((info.default_visual_weight / sum) * 100);
+      }
+    }
+    if (typeof info.default_bth_weight === 'number') {
+      document.getElementById('bthWeightSlider').value = Math.round(Math.min(1, Math.max(0, info.default_bth_weight)) * 100);
+    }
+    if (typeof info.default_wav_weight === 'number') {
+      document.getElementById('wavWeightSlider').value = Math.round(Math.min(1, Math.max(0, info.default_wav_weight)) * 100);
+    }
+    if (typeof info.default_cor_weight === 'number') {
+      document.getElementById('corWeightSlider').value = Math.round(Math.min(1, Math.max(0, info.default_cor_weight)) * 100);
+    }
+    if (typeof info.default_text_threshold === 'number') document.getElementById('textThrInput').value = info.default_text_threshold;
+    if (typeof info.default_bth_threshold === 'number') document.getElementById('bthThrInput').value = info.default_bth_threshold;
+    if (typeof info.default_wav_threshold === 'number') document.getElementById('wavThrInput').value = info.default_wav_threshold;
+    if (typeof info.default_cor_threshold === 'number') document.getElementById('corThrInput').value = info.default_cor_threshold;
+    updateWeightLabel();
+  } catch (err) {
+    document.getElementById('statsBar').innerHTML = `<span class="pill">Index info unavailable</span>`;
+  }
+}
+
+function openModal(item) {
+  document.getElementById('modalTitle').textContent =
+    `#${item.rank} — Score ${Number(item.score).toFixed(4)} (${item.width}x${item.height})`;
+  document.getElementById('modalImg').src = item.image_web_url;
+  const parts = [];
+  parts.push(`<div><b>Image ID:</b> ${Number(item.img_id)} &nbsp;|&nbsp; <b>Local path:</b> ${escHtml(item.image_path)}</div>`);
+  if (typeof item.text_score === 'number' || typeof item.visual_score === 'number') {
+    const scores = [];
+    if (typeof item.text_score === 'number') scores.push(`text=${Number(item.text_score).toFixed(4)}`);
+    if (typeof item.visual_score === 'number') scores.push(`visual=${Number(item.visual_score).toFixed(4)}`);
+    if (typeof item.bth_score === 'number') scores.push(`BTH=${Number(item.bth_score).toFixed(4)} (hamming=${Number(item.hamming_distance)})`);
+    if (typeof item.wav_score === 'number') scores.push(`WAV=${Number(item.wav_score).toFixed(4)}`);
+    if (typeof item.cor_score === 'number') scores.push(`COR=${Number(item.cor_score).toFixed(4)}`);
+    parts.push(`<div><b>Score breakdown:</b> ${escHtml(scores.join(' · '))}</div>`);
+  }
+  if (item.page_url) {
+    parts.push(`<div><b>Page:</b> <a href="${safeHref(item.page_url)}" target="_blank" rel="noopener noreferrer">${escHtml(item.page_url)}</a></div>`);
+  }
+  if (item.image_url) {
+    parts.push(`<div><b>Source Image:</b> <a href="${safeHref(item.image_url)}" target="_blank" rel="noopener noreferrer">${escHtml(item.image_url)}</a></div>`);
+  }
+  document.getElementById('modalInfo').innerHTML = parts.join('');
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function renderResults(data) {
+  const gallery = document.getElementById('gallery');
+  const results = data.results || [];
+  state.lastResults = results;
+
+  document.getElementById('statusText').textContent =
+    `Showing ${results.length} result${results.length === 1 ? '' : 's'}.`;
+  document.getElementById('timingText').textContent =
+    typeof data.elapsed_ms === 'number' ? `Query time: ${data.elapsed_ms.toFixed(1)} ms` : '';
+
+  if (!results.length) {
+    gallery.innerHTML = `<div class="empty-state">No matching images found. Try different keywords or uncheck "Filter icons &amp; banners".</div>`;
+    return;
+  }
+
+  gallery.innerHTML = results.map((r, idx) => {
+    const subParts = [];
+    if (typeof r.text_score === 'number' && typeof r.visual_score === 'number') {
+      subParts.push(`text ${Number(r.text_score).toFixed(3)}`);
+      subParts.push(`vis ${Number(r.visual_score).toFixed(3)}`);
+    }
+    if (typeof r.bth_score === 'number') subParts.push(`BTH ${Number(r.bth_score).toFixed(2)}`);
+    if (typeof r.wav_score === 'number') subParts.push(`WAV ${Number(r.wav_score).toFixed(2)}`);
+    if (typeof r.cor_score === 'number') subParts.push(`COR ${Number(r.cor_score).toFixed(2)}`);
+    const pageSlug = r.page_url ? r.page_url.replace(/^https?:\/\//, '') : '';
+    return `
+      <div class="card">
+        <div class="thumb-wrap" data-idx="${idx}">
+          <img src="${escHtml(r.image_web_url)}" alt="Result #${Number(r.rank)}" loading="lazy">
+          <span class="rank-badge">#${Number(r.rank)}</span>
+          <span class="score-badge">${Number(r.score).toFixed(4)}</span>
+        </div>
+        <div class="card-body">
+          <div class="card-meta">
+            <span>ID ${Number(r.img_id)}</span>
+            <span>${Number(r.width)}×${Number(r.height)}</span>
+          </div>
+          ${subParts.length ? `<div class="card-subscores">${escHtml(subParts.join(' · '))}</div>` : ''}
+          ${r.page_url ? `<a class="card-link" href="${safeHref(r.page_url)}" target="_blank" rel="noopener noreferrer" title="${escHtml(r.page_url)}">${escHtml(pageSlug)}</a>` : ''}
+          <div class="card-actions">
+            <button type="button" class="btn btn-secondary btn-sm find-similar-btn" data-idx="${idx}">Find Similar</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  gallery.querySelectorAll('.thumb-wrap').forEach(el => {
+    el.addEventListener('click', () => {
+      const item = state.lastResults[Number(el.dataset.idx)];
+      if (item) openModal(item);
+    });
+  });
+
+  gallery.querySelectorAll('.find-similar-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = state.lastResults[Number(btn.dataset.idx)];
+      if (!item) return;
+      state.imageBase64 = null;
+      state.imageFilename = '';
+      state.similarToImgId = item.img_id;
+      setQueryImagePreview(item.image_web_url, `Visual query: indexed image #${item.img_id}`);
+      runQuery();
+    });
+  });
+}
+
+async function runQuery() {
+  showError('');
+  const text = document.getElementById('textInput').value.trim();
+  const hasVisual = Boolean(state.imageBase64 || state.similarToImgId !== null);
+  if (!text && !hasVisual) {
+    showError('Please enter search keywords or select an example image.');
+    return;
+  }
+
+  const visualPct = Number(document.getElementById('weightSlider').value);
+  const payload = {
+    text,
+    method: document.getElementById('methodSelect').value,
+    fusion_mode: document.getElementById('fusionSelect').value,
+    bth_metric: document.getElementById('bthMetricSelect').value,
+    top_k: Number(document.getElementById('topKSelect').value),
+    text_weight: (100 - visualPct) / 100.0,
+    visual_weight: visualPct / 100.0,
+    bth_weight: Number(document.getElementById('bthWeightSlider').value) / 100.0,
+    wav_weight: Number(document.getElementById('wavWeightSlider').value) / 100.0,
+    cor_weight: Number(document.getElementById('corWeightSlider').value) / 100.0,
+    text_threshold: Math.max(0, Number(document.getElementById('textThrInput').value) || 0),
+    bth_threshold: Math.max(0, Number(document.getElementById('bthThrInput').value) || 0),
+    wav_threshold: Math.max(0, Number(document.getElementById('wavThrInput').value) || 0),
+    cor_threshold: Math.max(0, Number(document.getElementById('corThrInput').value) || 0),
+    filter_icons: document.getElementById('filterIconsChk').checked
+  };
+  if (state.imageBase64) {
+    payload.image_base64 = state.imageBase64;
+    payload.image_filename = state.imageFilename;
+  } else if (state.similarToImgId !== null) {
+    payload.similar_to_img_id = state.similarToImgId;
+  }
+
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = true;
+  document.getElementById('statusText').textContent = 'Searching...';
+
+  try {
+    const res = await fetch('/api/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+    renderResults(data);
+  } catch (err) {
+    showError(`Query failed: ${err.message}`);
+    document.getElementById('statusText').textContent = 'Query error.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+document.getElementById('queryForm').addEventListener('submit', e => {
+  e.preventDefault();
+  runQuery();
+});
+document.getElementById('weightSlider').addEventListener('input', updateWeightLabel);
+document.getElementById('bthWeightSlider').addEventListener('input', updateWeightLabel);
+document.getElementById('wavWeightSlider').addEventListener('input', updateWeightLabel);
+document.getElementById('corWeightSlider').addEventListener('input', updateWeightLabel);
+function rerunIfActive() {
+  if (document.getElementById('textInput').value.trim() || state.imageBase64 || state.similarToImgId !== null) runQuery();
+}
+document.getElementById('methodSelect').addEventListener('change', rerunIfActive);
+document.getElementById('fusionSelect').addEventListener('change', () => { updateWeightLabel(); rerunIfActive(); });
+document.getElementById('bthMetricSelect').addEventListener('change', rerunIfActive);
+document.getElementById('topKSelect').addEventListener('change', rerunIfActive);
+document.getElementById('filterIconsChk').addEventListener('change', rerunIfActive);
+
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+dropzone.addEventListener('click', e => {
+  if (e.target.id === 'clearImgBtn') return;
+  fileInput.click();
+});
+fileInput.addEventListener('change', e => {
+  if (e.target.files && e.target.files[0]) handleSelectedFile(e.target.files[0]);
+});
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('dragover');
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) handleSelectedFile(e.dataTransfer.files[0]);
+});
+document.getElementById('clearImgBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  clearVisualQuery();
+});
+
+const modalBackdrop = document.getElementById('modalBackdrop');
+document.getElementById('modalCloseBtn').addEventListener('click', () => modalBackdrop.classList.remove('open'));
+modalBackdrop.addEventListener('click', e => {
+  if (e.target === modalBackdrop) modalBackdrop.classList.remove('open');
+});
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') modalBackdrop.classList.remove('open');
+});
+
+updateWeightLabel();
+loadInfo();
+</script>
+</body>
+</html>

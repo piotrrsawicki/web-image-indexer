@@ -1,0 +1,61 @@
+{
+  "images_dir": "data/images",
+  "database_path": "data/robot.db",
+  "lsi": {
+    "method": "sdd",
+    "matrix_path": "data/termdoc.mtx",
+    "representation_path": "data/termdoc.sdd",
+    "concepts": 100,
+    "sdd_accuracy": 0.0,
+    "sdd_tolerance": 0.01,
+    "sdd_max_inner_its": 100,
+    "sdd_yinit": 1
+  },
+  "visual": {
+    "features_path": "data/features.bth",
+    "wavelet_features_path": "data/features.wht",
+    "correlogram_features_path": "data/features.cor",
+    "bth_metric": "jaccard",
+    "wavelet_color_space": "yiq",
+    "min_aspect_ratio": 0.3,
+    "max_aspect_ratio": 3.0,
+    "min_mass": 10000,
+    "filter_banners_and_icons": true
+  },
+  "crawler": {
+    "seed_urls": [
+      "https://example.com/"
+    ],
+    "max_pages": 50,
+    "max_images": 200,
+    "timeout_seconds": 20,
+    "concurrency": 4,
+    "request_delay_ms": 200,
+    "max_download_bytes": 15728640,
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "accept_language": "en-US,en;q=0.9,pl;q=0.8",
+    "same_domain_only": true,
+    "follow_redirects": true,
+    "respect_robots_txt": true,
+    "use_sitemaps": true,
+    "max_sitemap_urls": 500,
+    "word_weight_threshold": 0,
+    "use_english_stopwords": true,
+    "use_polish_stopwords": false,
+    "build_index_after_crawl": true
+  },
+  "query": {
+    "top_k": 20,
+    "text_weight": 0.5,
+    "visual_weight": 0.5,
+    "bth_weight": 0.5,
+    "wav_weight": 0.3,
+    "cor_weight": 0.2,
+    "text_method": "lsi",
+    "fusion_mode": "additive",
+    "text_threshold": 0.0,
+    "bth_threshold": 0.0,
+    "wav_threshold": 0.0,
+    "cor_threshold": 0.0
+  }
+}
