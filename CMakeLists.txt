@@ -26,11 +26,19 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(sddpack PRIVATE -Wno-unused-result -Wno-sign-compare -Wno-unused-variable -Wno-format)
 endif()
 
+# Porter Stemmer (Martin Porter's canonical ANSI C algorithm, stateless C++17 wrapper)
+add_library(porter_stemmer STATIC
+    third_party/porter_stemmer/PorterStemmer.cpp
+)
+target_include_directories(porter_stemmer PUBLIC third_party/porter_stemmer)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(porter_stemmer PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 # Core library shared by the CLI executable and unit tests
 add_library(wii_core STATIC
     src/Config.cpp
     src/Database.cpp
-    src/PorterStemmer.cpp
     src/Tags.cpp
     src/VisualFeatures.cpp
     src/LsiEngine.cpp
@@ -45,10 +53,12 @@ add_library(wii_core STATIC
 target_include_directories(wii_core PUBLIC
     src
     third_party/sddpack
+    third_party/porter_stemmer
 )
 
 target_link_libraries(wii_core PUBLIC
     sddpack
+    porter_stemmer
     PkgConfig::CURL
     PkgConfig::LIBXML2
     PkgConfig::SQLITE3

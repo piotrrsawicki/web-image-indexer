@@ -54,7 +54,7 @@ Seed URLs / Sitemaps
 | `src/Crawler.{h,cpp}` | Concurrent HTTP/HTTPS crawler (`libcurl` `curl_multi`), per-host throttling, conditional `ETag`/`Last-Modified` recrawl |
 | `src/RobotsTxt.{h,cpp}` | RFC 9309 `robots.txt` (`Allow`/`Disallow` wildcards, `Crawl-delay`, `Sitemap`) & XML `sitemap.xml` parser |
 | `src/HtmlParser.{h,cpp}` | `libxml2` HTML parser, URL resolution, modern image extraction, tag-weighted text extraction |
-| `src/Tags.{h,cpp}`, `src/PorterStemmer.{h,cpp}` | HTML tag weights, UTF-8 lowercasing & tokenization, English/Polish stopwords, stateless Porter Stemmer |
+| `src/Tags.{h,cpp}`, `third_party/porter_stemmer/` | HTML tag weights, UTF-8 lowercasing & tokenization, English/Polish stopwords, stateless Porter Stemmer |
 | `src/Database.{h,cpp}` | SQLite3 schema, parameterized prepared statements, chunked batch lookups, recrawl/retry helpers |
 | `src/LsiEngine.{h,cpp}`, `third_party/sddpack/` | Smooth TF-IDF extraction, VSM, SDD (SDDPACK), dense & sparse randomized SVD (Eigen3), query folding, image-IDF ranking |
 | `src/VisualFeatures.{h,cpp}` | `GraphicsMagick++` multi-format decoding and BTH, Haar Wavelet (WAV), and Color Autocorrelogram (COR) indexing & matching |
@@ -307,5 +307,6 @@ HTTP endpoints exposed by `--serve`:
 
 This project is licensed under the **GNU General Public License v2.0 or later (`GPL-2.0-or-later`)** — see [LICENSE](LICENSE) for the full text.
 
-Bundled third-party code:
+Bundled third-party code (see [third_party/NOTICE](third_party/NOTICE) for full origin and license details):
 - `third_party/sddpack/` (SDDPACK by Tamara G. Kolda and Dianne P. O'Leary) — `GPL-2.0-or-later`.
+- `third_party/porter_stemmer/` (Canonical Porter Stemmer by Martin F. Porter) — free for any purpose ("never more restrictive than the BSD License").

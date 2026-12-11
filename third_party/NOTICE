@@ -1,0 +1,64 @@
+Third-Party Components Notice
+=============================
+
+This directory contains third-party source code bundled with web-image-indexer.
+Each component retains its original copyright notice and license terms.
+
+--------------------------------------------------------------------------------
+1. SDDPACK (third_party/sddpack/)
+--------------------------------------------------------------------------------
+Files:
+  - third_party/sddpack/sdd.c
+  - third_party/sddpack/sdd.h
+  - third_party/sddpack/qsortopt.h
+
+Origin:
+  SDDPACK: Software for the Semidiscrete Decomposition.
+  Authors: Tamara G. Kolda and Dianne P. O'Leary.
+  Reference: T. G. Kolda and D. P. O'Leary, "Computation and Uses of the
+  Semidiscrete Matrix Decomposition", ACM Transactions on Mathematical Software
+  (TOMS), Vol. 26, No. 3, pp. 415-435, 2000.
+
+  `qsortopt.h` also contains an adapted plug-compatible GNU `qsort`
+  implementation written by Douglas C. Schmidt (Copyright (C) 1989 Free
+  Software Foundation, Inc.).
+
+Copyright:
+  Copyright (c) 1999 Tamara G. Kolda and Dianne P. O'Leary.
+  Copyright (C) 1989 Free Software Foundation, Inc. (qsortopt.h)
+
+License:
+  GNU General Public License v2.0 or later (GPL-2.0-or-later).
+  See the top-level LICENSE file for the full GPL v2.0 text.
+
+Modifications for web-image-indexer:
+  - Renamed `ulong` typedef to `sdd_ulong` to avoid typedef conflicts with
+    glibc `<sys/types.h>` on 64-bit Linux.
+
+--------------------------------------------------------------------------------
+2. Porter Stemmer (third_party/porter_stemmer/)
+--------------------------------------------------------------------------------
+Files:
+  - third_party/porter_stemmer/PorterStemmer.h
+  - third_party/porter_stemmer/PorterStemmer.cpp
+
+Origin:
+  Canonical ANSI C implementation of the Porter Stemming Algorithm (Release 1),
+  coded by the algorithm's author, Dr. Martin F. Porter.
+  Homepage: https://tartarus.org/martin/PorterStemmer/
+  (Note: Many open-source projects, including SWI-Prolog's
+  `https://github.com/SWI-Prolog/packages-nlp/blob/master/porter_stem.c`, also redistribute this same upstream ANSI C
+  file from Martin Porter's website.)
+  Reference: M. F. Porter, "An algorithm for suffix stripping", Program,
+  Vol. 14, No. 3, pp. 130-137, 1980.
+
+License:
+  Martin Porter distributes all encodings on the Porter Stemming Algorithm page
+  "free of charge for any purpose", explicitly stating that the terms are
+  "never more restrictive than the BSD License".
+  See: https://tartarus.org/martin/PorterStemmer/
+
+Modifications for web-image-indexer:
+  - Encapsulated the algorithm state (`b`, `k`, `k0`, `j`) inside a local
+    `StemState` struct wrapped by `wii::PorterStemmer` so stemming is
+    stateless and thread-safe in C++17.
